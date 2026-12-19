@@ -7,5 +7,14 @@
     "order_id": "check-order-1",
     "created_at_utc": "2026-12-19T08:41:02.960164+00:00",
     "remote_url": "https://github.com/trp2-harness-factory/contract-check-shop-01a28d75-5bd4-7682-99da-9d481a3cc20a/issues/1"
+  },
+  {
+    "number": 2,
+    "title": "change: contract-check-shop-01a28d75-5bd4-7682-99da-9d481a3cc20a v2",
+    "body": "From now on, post every refund in #approvals too.",
+    "run_id": "01a28d75-5bd4-7682-99da-9d481a3cc20a",
+    "order_id": "check-change-1",
+    "created_at_utc": "2026-12-19T08:45:05.359941+00:00",
+    "remote_url": "https://github.com/trp2-harness-factory/contract-check-shop-01a28d75-5bd4-7682-99da-9d481a3cc20a/issues/2"
   }
 ]

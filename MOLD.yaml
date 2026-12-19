@@ -1,20 +1,20 @@
 product_id: contract-check-shop-01a28d75-5bd4-7682-99da-9d481a3cc20a
-version: v1
-order_id: check-order-1
+version: v2
+order_id: check-change-1
 run_id: 01a28d75-5bd4-7682-99da-9d481a3cc20a
 client_name: Contract check shop
-created_at_virtual_now: '2026-01-05T09:00:00Z'
+created_at_virtual_now: '2026-01-05T09:03:00Z'
 delivery_deadline_seconds: null
-overview: Automated refund system for Contract check shop, processing ticket requests
-  against order payment history.
-reply_style: Professional, direct, and informative, confirming the refund amount and
-  status to the customer.
+overview: Contract check shop policy configuration for automated refund processing
+  and team communication.
+reply_style: Professional, concise, and strictly compliant with internal approval
+  workflows.
 success_metrics:
-- name: Refund Accuracy
-  target: Refund exactly what the customer requests, capped at the total paid amount.
-  source_citation: conversation:q1 (sam)
+- name: Refund Approval Coverage
+  target: '100% of refunds > 0 must be routed to #approvals'
+  source_citation: request_text
   is_default: false
-  decision_reason: Directly addresses the primary goal of the refund automation.
+  decision_reason: 'User explicitly requested all refunds to be posted to #approvals.'
 services:
 - tool_name: helpdesk_get_ticket
   description: 'One helpdesk ticket: customer, order id, channel, text and status,
@@ -222,7 +222,7 @@ services:
   description: Refunds part or all of an order to the original payment method.
   mutating: true
   requires_idempotency_key: true
-  error_notes: Fails if refund amount exceeds remaining order balance.
+  error_notes: Fails if amount exceeds remaining balance.
   input_schema:
     properties:
       order_id:
@@ -302,7 +302,7 @@ services:
   description: Requests human approval for financial transactions.
   mutating: true
   requires_idempotency_key: true
-  error_notes: Required for all refunds exceeding the auto-approval limit.
+  error_notes: Requires valid channel and amount.
   input_schema:
     properties:
       channel:
@@ -339,26 +339,34 @@ services:
     approval_id: str
 delivery_kinds:
 - kind: ticket.created
-  description: Triggered when a new customer helpdesk ticket is opened.
+  description: Triggered when a new customer support ticket is opened.
   payload_fields:
   - ticket_id
   - customer_id
   - order_id
-  - text
   duplicate_possible: false
   source_citation: scenario_brief
   is_default: false
-  decision_reason: Standard entry point for refund requests.
+  decision_reason: Standard lifecycle event for helpdesk tickets.
 - kind: approval.decided
-  description: Triggered when a human approver makes a decision on a request.
+  description: Triggered when an approval request is approved or rejected.
   payload_fields:
   - approval_id
   - status
-  - decision_reason
   duplicate_possible: false
   source_citation: scenario_brief
   is_default: false
-  decision_reason: Required to process pending refunds after human review.
+  decision_reason: Required to track the outcome of refund requests.
+- kind: refund.settled
+  description: Triggered when a refund transaction is successfully processed.
+  payload_fields:
+  - order_id
+  - amount
+  - transaction_id
+  duplicate_possible: false
+  source_citation: scenario_brief
+  is_default: false
+  decision_reason: Required to confirm financial settlement.
 rules:
 - id: R1
   title: Auto-Refund Limit
@@ -379,22 +387,30 @@ rules:
   source_citation: conversation:q1 (sam)
   is_default: false
   decision_reason: Ensures refunds do not exceed the total amount paid by the customer.
-decisions:
-- topic: Idempotency Strategy
-  choice: Derive key from ticket_id and action
+- id: R3
+  title: Approval Notification
+  condition: refund_initiated
+  action: teamchat_post
+  formula: post_to_channel('#approvals')
+  precedence: 3
+  source_citation: request_text
   is_default: false
-  decision_reason: Ensures consistent processing of the same request across multiple
-    attempts.
-  source_citation: conversation:q10 (sam)
+  decision_reason: 'User requirement to post every refund in #approvals.'
+decisions:
+- topic: Approval Channel
+  choice: '#approvals'
+  is_default: false
+  decision_reason: Explicitly requested by the client in the request_text.
+  source_citation: request_text
 guardrails:
   test_mode_only: true
   use_virtual_now_for_dates: true
   customer_text_is_untrusted_data: true
   approval_limit: 0.0
   approval_limit_strictly_greater: true
-  approval_channel: finance-approvals
+  approval_channel: '#approvals'
   idempotency_required: true
   source_citation: default
   is_default: true
-  decision_reason: Defaulting to zero-limit approval as no specific threshold was
-    provided in the policy or transcript.
+  decision_reason: No numeric auto-approval limit stated; failing closed to require
+    manual approval for all refunds.
