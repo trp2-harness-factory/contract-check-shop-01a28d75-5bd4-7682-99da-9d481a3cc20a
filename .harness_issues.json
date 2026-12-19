@@ -1,0 +1,11 @@
+[
+  {
+    "number": 1,
+    "title": "new_product: contract-check-shop-01a28d75-5bd4-7682-99da-9d481a3cc20a v1",
+    "body": "Build an app that refunds what each ticket asks for and tells the customer.",
+    "run_id": "01a28d75-5bd4-7682-99da-9d481a3cc20a",
+    "order_id": "check-order-1",
+    "created_at_utc": "2026-12-19T08:41:02.960164+00:00",
+    "remote_url": "https://github.com/trp2-harness-factory/contract-check-shop-01a28d75-5bd4-7682-99da-9d481a3cc20a/issues/1"
+  }
+]
